@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card glass-card border-0 shadow-lg overflow-hidden mb-5">
+            <div class="card-body p-0">
+                <!-- Header Banner -->
+                <div
+                    class="p-5 text-center {% if label == 'Fake' %}bg-danger bg-opacity-10{% else %}bg-success bg-opacity-10{% endif %}">
+                    <div class="mb-4">
+                        {% if label == 'Fake' %}
+                        <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center mx-auto shadow-lg"
+                            style="width: 80px; height: 80px;">
+                            <i class="fas fa-triangle-exclamation fa-2x"></i>
+                        </div>
+                        {% else %}
+                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center mx-auto shadow-lg"
+                            style="width: 80px; height: 80px;">
+                            <i class="fas fa-check fa-2x"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <h1 class="fw-bold mb-1">Result: <span
+                            class="{% if label == 'Fake' %}text-danger{% else %}text-success{% endif %}">{{ label
+                            }}</span></h1>
+                    <p class="text-muted lead">Analysis report for <strong>@{{ username }}</strong></p>
+                </div>
+
+                <div class="p-5">
+                    <div class="row g-5 align-items-center">
+                        <div class="col-md-5 text-center border-end">
+                            <h6 class="text-muted text-uppercase small fw-bold mb-3">Confidence Score</h6>
+                            <h2 class="display-4 fw-bold mb-0">{{ (score * 100)|int }}%</h2>
+                            <p class="text-muted">AI Certainty</p>
+
+                            <div class="progress rounded-pill mb-4" style="height: 10px;">
+                                <div class="progress-bar {% if label == 'Fake' %}bg-danger{% else %}bg-success{% endif %} progress-bar-striped progress-bar-animated"
+                                    style="width: {{ score * 100 }}%"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-7">
+                            <h5 class="fw-bold mb-4">Detection Insights</h5>
+                            <ul class="list-unstyled">
+                                <li class="mb-3 d-flex align-items-start">
+                                    <i
+                                        class="fas fa-shield-cat me-3 mt-1 {% if label == 'Fake' %}text-danger{% else %}text-success{% endif %}"></i>
+                                    <div>
+                                        <p class="mb-0 fw-bold">Anomaly Level</p>
+                                        <small class="text-muted">{% if label == 'Fake' %}High deviation from typical
+                                            human behavior patterns detected.{% else %}Profile behavior aligns with
+                                            standard organic user metrics.{% endif %}</small>
+                                    </div>
+                                </li>
+                                <li class="mb-3 d-flex align-items-start">
+                                    <i
+                                        class="fas fa-network-wired me-3 mt-1 {% if label == 'Fake' %}text-danger{% else %}text-success{% endif %}"></i>
+                                    <div>
+                                        <p class="mb-0 fw-bold">Social Reach Analysis</p>
+                                        <small class="text-muted">The connection density is {{ 'sparse and potentially
+                                            artificial.' if data.network_density|float < 0.2
+                                                else 'well-established and organic.' }}</small>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <hr class="my-5 opacity-10">
+
+                    <h5 class="fw-bold mb-4">Input Data Reference</h5>
+                    <div class="row g-3">
+                        {% for key, val in data.items() %}
+                        {% if key != 'username' %}
+                        <div class="col-md-4 col-6">
+                            <div class="bg-light p-3 rounded-3">
+                                <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.65rem;">{{
+                                    key.replace('_', ' ') }}</small>
+                                <span class="fw-bold">{{ val }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-5 pt-3 d-flex gap-3">
+                        <a href="{{ url_for('detect') }}" class="btn btn-primary px-4 py-2">Analyze Another</a>
+                        <a href="{{ url_for('history') }}" class="btn btn-light px-4 py-2">View History</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="mb-4 d-flex justify-content-between align-items-end">
+            <div>
+                <h2 class="fw-bold mb-1 text-gradient">Forensic Scanner</h2>
+                <p class="text-muted">Analyze profile metadata to determine risk factors.</p>
+            </div>
+            <!-- Quick Search Simulation -->
+            <form action="{{ url_for('detect') }}" method="POST" class="d-flex glass-card p-1 rounded-pill"
+                style="max-width: 300px;">
+                <input type="text" name="fetch_username"
+                    class="form-control form-control-sm border-0 bg-transparent ps-3"
+                    placeholder="Search social graph...">
+                <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3"><i
+                        class="fas fa-search"></i></button>
+            </form>
+        </div>
+
+        <div class="card glass-card border-0 shadow-sm mb-4">
+            <div class="card-body p-4 p-md-5">
+                {% if msg %}
+                <div class="alert alert-info py-3 mb-4"><i class="fas fa-info-circle me-3"></i>{{ msg }}</div>
+                {% endif %}
+
+                <form action="{{ url_for('detect') }}" method="POST">
+                    <h5 class="fw-bold mb-4 border-bottom pb-3">Metadata Inputs</h5>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label small text-uppercase text-muted fw-bold">Profile Username</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i
+                                        class="fas fa-at text-muted"></i></span>
+                                <input type="text" name="username" class="form-control border-0 bg-light" required
+                                    value="{{ prefill.username if prefill else '' }}" placeholder="e.g. john_doe_99">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-uppercase text-muted fw-bold">Biography Length</label>
+                            <input type="number" name="bio_length" class="form-control border-0 bg-light" required
+                                value="{{ prefill.bio_length if prefill else '' }}" placeholder="Total characters">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small text-uppercase text-muted fw-bold">Published Posts</label>
+                            <input type="number" name="num_posts" class="form-control border-0 bg-light" required
+                                value="{{ prefill.num_posts if prefill else '' }}" placeholder="Count">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small text-uppercase text-muted fw-bold">Avg. Post Length</label>
+                            <input type="number" step="0.1" name="avg_post_length"
+                                class="form-control border-0 bg-light" required
+                                value="{{ prefill.avg_post_length if prefill else '' }}" placeholder="Words/Chars">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small text-uppercase text-muted fw-bold">Social Reach</label>
+                            <input type="number" name="num_friends" class="form-control border-0 bg-light" required
+                                value="{{ prefill.num_friends if prefill else '' }}" placeholder="Followers">
+                        </div>
+
+                        <div class="col-12 mt-4 pt-3">
+                            <h5 class="fw-bold mb-4 border-bottom pb-3">Advanced Metrics</h5>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label small text-uppercase text-muted fw-bold">Activity Velocity</label>
+                            <div class="input-group">
+                                <input type="number" step="0.01" name="activity_freq"
+                                    class="form-control border-0 bg-light" required
+                                    value="{{ prefill.activity_freq if prefill else '' }}" placeholder="0.0">
+                                <span class="input-group-text bg-light border-0 text-muted small">p/day</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small text-uppercase text-muted fw-bold">Linguistic Score</label>
+                            <input type="number" step="0.01" max="1" min="0" name="linguistic_score"
+                                class="form-control border-0 bg-light" required
+                                value="{{ prefill.linguistic_score if prefill else '' }}" placeholder="0.0 - 1.0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small text-uppercase text-muted fw-bold">Network Density</label>
+                            <input type="number" step="0.01" max="1" min="0" name="network_density"
+                                class="form-control border-0 bg-light" required
+                                value="{{ prefill.network_density if prefill else '' }}" placeholder="0.0 - 1.0">
+                        </div>
+
+                        <div class="col-12 mt-5">
+                            <button type="submit" class="btn btn-primary btn-lg w-100 py-3 fw-bold shadow">
+                                <i class="fas fa-microchip me-2"></i> Run AI Diagnostics
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card glass-card border-0 p-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-dark bg-opacity-10 p-3 me-3">
+                        <i class="fas fa-file-csv text-muted fa-lg"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Batch Processing</h6>
+                        <p class="text-muted small mb-0">Upload a CSV file with multiple records for massive scale
+                            analysis.</p>
+                    </div>
+                </div>
+                <form action="{{ url_for('upload_batch') }}" method="POST" enctype="multipart/form-data"
+                    class="d-flex gap-2">
+                    <input type="file" name="file" class="form-control form-control-sm" accept=".csv" required>
+                    <button type="submit" class="btn btn-dark btn-sm px-4 rounded-pill">Process</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

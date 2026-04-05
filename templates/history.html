@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0">Detection History</h2>
+            <div class="text-muted small">Viewing all records in database</div>
+        </div>
+
+        <div class="card border-0 shadow-sm glass-card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Username</th>
+                            <th>Status</th>
+                            <th>Confidence</th>
+                            <th>Date & Time</th>
+                            <th class="pe-4 text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if not results %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <i class="fas fa-history fa-3x text-light mb-3"></i>
+                                <p class="text-muted">No detection history found.</p>
+                                <a href="{{ url_for('detect') }}" class="btn btn-primary btn-sm">Start First Scan</a>
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% for item in results %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle bg-primary-subtle text-primary me-3">
+                                        {{ item.username[0]|upper }}
+                                    </div>
+                                    <span class="fw-bold text-dark">{{ item.username }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if item.predicted_label == 'Fake' %}
+                                <span
+                                    class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-2 rounded-pill">
+                                    <i class="fas fa-user-ninja me-1"></i> Fake
+                                </span>
+                                {% else %}
+                                <span
+                                    class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill">
+                                    <i class="fas fa-check-circle me-1"></i> Genuine
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center" style="min-width: 120px;">
+                                    <div class="progress flex-grow-1 me-2" style="height: 6px;">
+                                        <div class="progress-bar {% if item.predicted_label == 'Fake' %}bg-danger{% else %}bg-success{% endif %}"
+                                            style="width: {{ item.probability_score * 100 }}%"></div>
+                                    </div>
+                                    <small class="fw-bold">{{ (item.probability_score * 100)|int }}%</small>
+                                </div>
+                            </td>
+                            <td class="text-muted small">{{ item.detected_on }}</td>
+                            <td class="pe-4 text-end">
+                                <button class="btn btn-sm btn-link text-muted"><i
+                                        class="fas fa-ellipsis-v"></i></button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 0.8rem;
+    }
+</style>
+{% endblock %}
